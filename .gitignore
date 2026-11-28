@@ -1,12 +1,9 @@
-# Compiled output
 out/
 bin/
 *.class
 
-# Local database
 *.db
 
-# Editor and OS files
 .vscode/
 .idea/
 .DS_Store
