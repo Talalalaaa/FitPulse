@@ -330,6 +330,12 @@ These are documented in the project proposal:
 
 **FitPulse Gym Management System**
 
+| Member | Role |
+|--------|------|
+| **Babiera, Kyle Vincent N.** | 🧠 System Logic / Data Handler |
+| **Bernandino, Ren Angelo E.** | 👑 Lead Developer / Leader |
+| **Demakiling, Brennan Clyde F.** | 🎨 UI Developer |
+
 </div>
 
 ---
