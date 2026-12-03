@@ -4,6 +4,7 @@ import com.fitpulse.model.*;
 import com.fitpulse.service.AttendanceManager;
 import com.fitpulse.service.GymManager;
 import com.fitpulse.service.PaymentManager;
+import com.fitpulse.util.AlertSound;
 import com.fitpulse.util.InputValidator;
 
 import java.time.LocalDate;
@@ -217,6 +218,7 @@ public class Main {
         System.out.println("\nCHECK-IN RESULT");
         System.out.println("--------------------------------------------------");
         System.out.println("Status: " + (att.isGranted() ? "ACCESS GRANTED" : "ACCESS DENIED"));
+        AlertSound.beepForStatus(member.getStatus());
 
         if (att.isGranted()) {
             System.out.println("Welcome back, " + member.getName() + "!");
@@ -315,6 +317,8 @@ public class Main {
         System.out.println("[!] Total Expired Members: " + expiredCount);
         System.out.println("[!] Members Due for Renewal: " + dueSoonCount);
         System.out.println("==================================================");
+        if (expiredCount > 0) AlertSound.beep(3);
+        else if (dueSoonCount > 0) AlertSound.beep(2);
         input.pause();
     }
 
@@ -411,7 +415,9 @@ public class Main {
                     String confirm = sc.nextLine().trim().toLowerCase();
                     if (confirm.equals("yes") || confirm.equals("y")) {
                         if (gymManager.deleteMember(id)) {
-                            System.out.println("[OK] Member " + id + " has been deleted.\n");
+                           System.out.println("[OK] Status updated to: " + newStatus
+                               " (expiration set to " + member.getExpirationDateFormatted() + ")\n");
+                        AlertSound.beepForStatus(newStatus);
                             input.pause();
                             return;
                         } else {
