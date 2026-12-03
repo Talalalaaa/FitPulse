@@ -1,7 +1,10 @@
 package com.fitpulse.service;
 
+import com.fitpulse.Config;
 import com.fitpulse.database.DatabaseManager;
 import com.fitpulse.model.GymMember;
+
+import java.time.LocalDate;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -88,7 +91,12 @@ public class GymManager {
         if (!s.equals("ACTIVE") && !s.equals("EXPIRED") && !s.equals("DUE SOON")) {
             return false;
         }
-        m.setStatus(s);
+         LocalDate today = LocalDate.now();
+       switch (s) {
+           case "EXPIRED"  -> m.setExpirationDate(today.minusDays(1));
+           case "DUE SOON" -> m.setExpirationDate(today.plusDays(3));
+           default         -> m.setExpirationDate(today.plusDays(Config.DEFAULT_MEMBERSHIP_DAYS));
+       }
         DatabaseManager.saveMember(m);
         return true;
     }
