@@ -5,6 +5,7 @@ import com.fitpulse.model.*;
 import com.fitpulse.service.AttendanceManager;
 import com.fitpulse.service.GymManager;
 import com.fitpulse.service.PaymentManager;
+import com.fitpulse.util.AlertSound;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -12,6 +13,11 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.time.LocalDate;
 
+/**
+ * FitPulseGUI - Desktop Graphical User Interface (Swing)
+ * Matches the proposal requirement for a desktop GUI.
+ * Uses the same service/model layer as the console version.
+ */
 public class FitPulseGUI extends JFrame {
 
     private final GymManager gymManager;
@@ -39,6 +45,9 @@ public class FitPulseGUI extends JFrame {
         refreshMemberTable();
 
         setVisible(true);
+        if (!gymManager.getExpiringMembers().isEmpty()) {
+            AlertSound.beep(2); // startup warning: someone is due soon / expired
+        }
     }
 
     private void buildHeader() {
@@ -152,6 +161,9 @@ public class FitPulseGUI extends JFrame {
         }
     }
 
+    // =================================================================
+    // 1. Register New Member
+    // =================================================================
     private void onRegister(java.awt.event.ActionEvent e) {
         JTextField idField = new JTextField(12);
         JTextField nameField = new JTextField(20);
@@ -231,6 +243,9 @@ public class FitPulseGUI extends JFrame {
         }
     }
 
+    // =================================================================
+    // 2. Process Check-In
+    // =================================================================
     private void onCheckIn(java.awt.event.ActionEvent e) {
         JTextField idField = new JTextField(12);
         JTextField timeField = new JTextField("10:30 AM", 12);
@@ -287,6 +302,7 @@ public class FitPulseGUI extends JFrame {
         log("CHECK-IN RESULT");
         log("--------------------------------------------------");
         log("Status: " + (att.isGranted() ? "ACCESS GRANTED" : "ACCESS DENIED"));
+        AlertSound.beepForStatus(member.getStatus());
 
         if (att.isGranted()) {
             log("Welcome back, " + member.getName() + "!");
@@ -301,6 +317,9 @@ public class FitPulseGUI extends JFrame {
         refreshMemberTable();
     }
 
+    // =================================================================
+    // 3. Process Payment
+    // =================================================================
     private void onPayment(java.awt.event.ActionEvent e) {
         JTextField idField = new JTextField(12);
         JTextField timeField = new JTextField("09:15 AM", 12);
@@ -363,6 +382,9 @@ public class FitPulseGUI extends JFrame {
         }
     }
 
+    // =================================================================
+    // 4. View Expiring & Overdue Members
+    // =================================================================
     private void onAlerts(java.awt.event.ActionEvent e) {
         clearOutput();
         log("========== SYSTEM EXPIRATION & DUES ALERTS ==========");
@@ -384,9 +406,14 @@ public class FitPulseGUI extends JFrame {
         log("[!] Total Expired Members: " + expiredCount);
         log("[!] Members Due for Renewal: " + dueSoonCount);
         log("==================================================");
+        if (expiredCount > 0) AlertSound.beep(3);
+        else if (dueSoonCount > 0) AlertSound.beep(2);
         refreshMemberTable();
     }
 
+    // =================================================================
+    // Edit / Delete Member (extra)
+    // =================================================================
     private void onEdit(java.awt.event.ActionEvent e) {
         String id = JOptionPane.showInputDialog(this, "Enter Member ID to edit:",
                 "Edit / Manage Member", JOptionPane.QUESTION_MESSAGE);
@@ -408,7 +435,7 @@ public class FitPulseGUI extends JFrame {
                 JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE, null, options, options[0]);
 
         switch (choice) {
-            case 0 -> { 
+            case 0 -> { // Change name
                 String newName = JOptionPane.showInputDialog(this, "Enter new name:", member.getName());
                 if (newName != null && !newName.trim().isEmpty()) {
                     if (gymManager.updateMemberName(id, newName.trim())) {
@@ -422,7 +449,9 @@ public class FitPulseGUI extends JFrame {
                 String status = (String) JOptionPane.showInputDialog(this, "Select status:",
                         "Change Status", JOptionPane.QUESTION_MESSAGE, null, statuses, member.getStatus());
                 if (status != null && gymManager.updateMemberStatus(id, status)) {
-                    log("[OK] Status updated to: " + status);
+                    log("[OK] Status updated to: " + status
+                            + " (expiration set to " + member.getExpirationDateFormatted() + ")");
+                    AlertSound.beepForStatus(status);
                     refreshMemberTable();
                 }
             }
@@ -437,10 +466,13 @@ public class FitPulseGUI extends JFrame {
                     }
                 }
             }
-            default 
+            default -> { /* cancel */ }
         }
     }
 
+    // =================================================================
+    // Entry point for GUI
+    // =================================================================
     public static void main(String[] args) {
         try {
             UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
